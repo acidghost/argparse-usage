@@ -3,7 +3,7 @@
 import argparse
 from collections.abc import Iterator
 
-from argparse_usage._usage import Arg, Cmd, Flag, Spec
+from usage_spec_core import Arg, Cmd, Flag, Spec
 
 
 def _generate_spec(
@@ -38,7 +38,7 @@ def _generate_spec(
                     help_map[ca.dest] = ca.help
 
             for sub_name, sub_parser in action.choices.items():
-                # Store the help text on the parser if available
+                # Store help text on the parser if available
                 if sub_name in help_map and help_map[sub_name]:
                     sub_parser._help_text = help_map[sub_name]
                 spec.children.append(
@@ -205,7 +205,7 @@ def _subcommand_to_node(
                     help_map[ca.dest] = ca.help
 
             for sub_name, sub_parser in action.choices.items():
-                # Store the help text on the parser if available
+                # Store help text on the parser if available
                 if sub_name in help_map and help_map[sub_name]:
                     sub_parser._help_text = help_map[sub_name]
                 cmd.children.append(
