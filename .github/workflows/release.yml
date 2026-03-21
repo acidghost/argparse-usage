@@ -3,7 +3,8 @@ name: Release
 on:
   push:
     tags:
-      - "v*"
+      - "argparse-usage-v*"
+      - "usage-spec-core-v*"
 
 concurrency:
   group: release
@@ -15,6 +16,10 @@ jobs:
   build:
     name: Build distribution
     runs-on: ubuntu-latest
+    outputs:
+      package: ${{ steps.package.outputs.package }}
+      version: ${{ steps.package.outputs.version }}
+      pypi_url: ${{ steps.package.outputs.pypi_url }}
 
     permissions:
       contents: read
@@ -30,8 +35,28 @@ jobs:
         with:
           enable-cache: false
 
+      - name: Determine package from tag
+        id: package
+        run: |
+          TAG_NAME="${GITHUB_REF#refs/tags/}"
+          PKG="${TAG_NAME%-v*}"  # strip -vX.Y.Z suffix
+
+          case "$PKG" in
+            argparse-usage|usage-spec-core)
+              echo "package=${PKG}" >> "$GITHUB_OUTPUT"
+              echo "version=${TAG_NAME#"${PKG}-v"}" >> "$GITHUB_OUTPUT"
+              echo "pypi_url=https://pypi.org/p/${PKG}" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "Unknown tag format: $TAG_NAME"
+              exit 1
+              ;;
+          esac
+
       - name: Build distribution
-        run: uv build
+        run: uv build --package "${OUTPUTS_PACKAGE}"
+        env:
+          OUTPUTS_PACKAGE: ${{ steps.package.outputs.package }}
 
       - name: Upload artifacts
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
@@ -45,7 +70,7 @@ jobs:
     needs: build
 
     permissions:
-      contents: write # required to create a release
+      contents: write
 
     steps:
       - name: Checkout
@@ -63,11 +88,12 @@ jobs:
         run: |
           TAG_NAME="${GITHUB_REF#refs/tags/}"
           gh release create "$TAG_NAME" \
-            --title "$TAG_NAME" \
-            --generate-notes \
+            --title "${OUTPUTS_PACKAGE} ${OUTPUTS_VERSION}" \
             dist/*
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OUTPUTS_PACKAGE: ${{ needs.build.outputs.package }}
+          OUTPUTS_VERSION: ${{ needs.build.outputs.version }}
 
   publish:
     name: Publish to PyPI
@@ -75,11 +101,11 @@ jobs:
     needs: build
 
     permissions:
-      id-token: write # required for trusted publishing
+      id-token: write
 
     environment:
       name: pypi
-      url: https://pypi.org/p/argparse-usage
+      url: ${{ needs.build.outputs.pypi_url }}
 
     steps:
       - name: Download artifacts

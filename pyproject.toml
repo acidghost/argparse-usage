@@ -7,11 +7,22 @@ authors = [
     { name = "acidghost", email = "1787979+acidghost@users.noreply.github.com" }
 ]
 requires-python = ">=3.10"
-dependencies = []
+dependencies = [
+    "usage-spec-core<0.2.0",
+]
 
 [build-system]
 requires = ["uv_build>=0.10.9,<0.11.0"]
 build-backend = "uv_build"
+
+[tool.uv.sources]
+usage-spec-core = { workspace = true }
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.pytest.ini_options]
+addopts = ["--import-mode=importlib"]
 
 [dependency-groups]
 dev = [
