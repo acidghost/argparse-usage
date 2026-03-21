@@ -27,7 +27,7 @@ def generate(
     spec = _generate_spec(
         parser=parser, name=name, version=version, author=author, bin_name=bin_name
     )
-    return spec.to_kdl()
+    return spec.to_kdl(generated_by="argparse-usage")
 
 
 __all__ = ["generate"]
