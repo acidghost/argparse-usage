@@ -1,0 +1,14 @@
+[project]
+name = "usage-spec-core"
+version = "0.1.0"
+description = "Core library for generating usage spec KDL files"
+readme = "README.md"
+authors = [
+    { name = "acidghost", email = "1787979+acidghost@users.noreply.github.com" }
+]
+requires-python = ">=3.10"
+dependencies = []
+
+[build-system]
+requires = ["uv_build>=0.10.9,<0.11.0"]
+build-backend = "uv_build"

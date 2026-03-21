@@ -3,7 +3,7 @@
 import argparse
 
 from argparse_usage._argparse import _generate_spec
-from argparse_usage._usage import Arg, Cmd, Flag
+from usage_spec_core import Arg, Cmd, Flag
 
 
 def create_simple_parser() -> argparse.ArgumentParser:
