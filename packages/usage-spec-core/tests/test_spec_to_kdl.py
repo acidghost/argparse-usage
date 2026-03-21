@@ -1,6 +1,6 @@
 """Unit tests for spec to KDL conversion."""
 
-from argparse_usage._usage import Arg, Cmd, Flag, Spec
+from usage_spec_core import Arg, Cmd, Flag, Spec
 
 
 def test_simple_parser():
